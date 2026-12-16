@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VeloStaff AI Storefront</title>
+    <style>
+        body { background: #090d16; color: #f1f5f9; font-family: system-ui, -apple-system, sans-serif; margin: 0; padding: 20px; display: flex; justify-content: center; }
+        .container { width: 100%; max-width: 600px; }
+        .lang-bar { display: flex; justify-content: flex-end; margin-bottom: 12px; }
+        .lang-select { background: #1f2937; color: #10b981; border: 1px solid #10b98155; padding: 8px 14px; border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer; }
+        .header { background: #111827; border: 1px solid #1f2937; border-radius: 16px; padding: 24px; text-align: center; margin-bottom: 20px; }
+        .biz-name { font-size: 26px; font-weight: 800; color: #10b981; margin: 0 0 8px 0; }
+        .biz-desc { color: #9ca3af; font-size: 14px; margin: 0; white-space: pre-line; }
+        .card { background: #111827; border: 1px solid #1f2937; border-radius: 16px; padding: 20px; margin-bottom: 20px; }
+        .chat-box { height: 260px; overflow-y: auto; background: #090d16; border: 1px solid #1f2937; border-radius: 12px; padding: 14px; margin-bottom: 12px; display: flex; flex-direction: column; gap: 10px; }
+        .msg-ai { background: #1f2937; color: #f1f5f9; padding: 10px 14px; border-radius: 12px; align-self: flex-start; max-width: 85%; font-size: 14px; }
+        .msg-user { background: #10b981; color: #064e3b; font-weight: 600; padding: 10px 14px; border-radius: 12px; align-self: flex-end; max-width: 85%; font-size: 14px; }
+        input, textarea { width: 100%; box-sizing: border-box; background: #090d16; border: 1px solid #374151; color: #f1f5f9; padding: 12px; border-radius: 10px; margin-bottom: 10px; font-size: 14px; }
+        .btn { width: 100%; padding: 13px; border: none; border-radius: 10px; font-weight: 700; font-size: 14px; cursor: pointer; }
+        .btn-green { background: #10b981; color: #064e3b; }
+        .btn-purple { background: #8b5cf6; color: #fff; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="lang-bar">
+            <select id="shopLangSelect" class="lang-select" onchange="setLang(this.value)">
+                <option value="om">1. Afaan Oromoo</option>
+                <option value="am">2. አማርኛ (Amharic)</option>
+                <option value="en">3. English</option>
+                <option value="ti">4. ትግርኛ (Tigrinya)</option>
+                <option value="so">5. Soomaali (Somali)</option>
+                <option value="ar">6. العربية (Arabic)</option>
+                <option value="fr">7. Français (French)</option>
+                <option value="es">8. Español (Spanish)</option>
+                <option value="sw">9. Kiswahili (Swahili)</option>
+                <option value="zh">10. 中文 (Chinese)</option>
+            </select>
+        </div>
+
+        <div class="header">
+            <h1 class="biz-name" id="bizName">Loading Store...</h1>
+            <p class="biz-desc" id="bizInfo"></p>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-top:0;" id="t-chat-title">Gargaaraa Gurgurtaa AI (Gaaffii Gaafadhu)</h3>
+            <div class="chat-box" id="chatBox">
+                <div class="msg-ai" id="t-welcome">Akkam! Baga nagaan gara daldala keenyaa dhuftan. Maal isin gargaaru?</div>
+            </div>
+            <div style="display:flex; gap:8px;">
+                <input type="text" id="userMsg" placeholder="Gatii ykn meeshaa gaafadhu..." style="margin:0;">
+                <button onclick="sendChat()" id="chatBtn" class="btn btn-purple" style="width:auto; padding:0 20px;">Ergi</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-top:0; color:#10b981;" id="t-order-title">Ajaja Kallattiin Kenni</h3>
+            <input type="text" id="custName" placeholder="Maqaa Keessan">
+            <input type="text" id="custPhone" placeholder="Lakkoofsa Bilbilaa">
+            <textarea id="orderDetails" rows="2" placeholder="Meeshaa barbaaddanii fi baay'ina isaa barreessaa..."></textarea>
+            <button onclick="placeOrder()" id="orderBtn" class="btn btn-green">Ajaja Ergi</button>
+            <p id="orderSuccess" style="color:#10b981; font-size:13px; text-align:center; display:none; margin-top:10px;">Ajajni keessan milkaa'inaan ergameera! Dafnee isiniif bilbilla.</p>
+        </div>
+    </div>
+
+    <script>
+        const shopId = window.location.pathname.split("/").pop();
+        let currentLang = "om";
+
+        const translations = {
+            om: { chatTitle: "Gargaaraa Gurgurtaa AI", welcome: "Akkam! Baga nagaan gara daldala keenyaa dhuftan. Maal isin gargaaru?", msgPh: "Gatii ykn meeshaa gaafadhu...", send: "Ergi", orderTitle: "Ajaja Kallattiin Kenni", name: "Maqaa Keessan", phone: "Lakkoofsa Bilbilaa", items: "Meeshaa barbaaddan barreessaa...", orderBtn: "Ajaja Ergi", ok: "Ajajni keessan ergameera!" },
+            am: { chatTitle: "የ AI ሽያጭ ረዳት", welcome: "ሰላም! ወደ ሱቃችን እንኳን በደህና መጡ። ምን ልርዳዎት?", msgPh: "ዋጋ ወይም እቃ ይጠይቁ...", send: "ላክ", orderTitle: "ቀጥታ ትዕዛዝ ይስጡ", name: "ሙሉ ስምዎ", phone: "ስልክ ቁጥር", items: "የሚፈልጉትን እቃ ይጻፉ...", orderBtn: "ትዕዛዝ ላክ", ok: "ትዕዛዝዎ በተሳካ ሁኔታ ተልኳል!" },
+            en: { chatTitle: "AI Sales Assistant", welcome: "Hello! Welcome to our store. How can I help you?", msgPh: "Ask about prices or items...", send: "Send", orderTitle: "Place Direct Order", name: "Full Name", phone: "Phone Number", items: "Write items and quantity...", orderBtn: "Submit Order", ok: "Your order has been placed!" },
+            ti: { chatTitle: "ናይ AI መሸጢ ሓጋዚ", welcome: "ሰላም! እንቋዕ ናብ ድኳንና ብደሓን መጻእኩም። እንታይ ክሕግዘኩም?", msgPh: "ዋጋ ወይ ኣቕሓ ሕተቱ...", send: "ስደድ", orderTitle: "ቀጥታ ትእዛዝ ሃቡ", name: "ምሉእ ስምኩም", phone: "ቁጽሪ ስልኪ", items: "ዝደለኹምዎ ኣቕሓ ጸሓፉ...", orderBtn: "ትእዛዝ ስደድ", ok: "ትእዛዝኩም ብዓወት ተላኢኹ ኣሎ!" },
+            so: { chatTitle: "Kaaliyaha Iibka AI", welcome: "Salaam! Ku soo dhawaada dukaankayaga. Maxaan idinka caawiyaa?", msgPh: "Weydii qiimaha ama alaabta...", send: "Dir", orderTitle: "Dalbo Hadda", name: "Magacaaga oo buuxa", phone: "Lambarka Telefoonka", items: "Qor alaabta aad rabto...", orderBtn: "Dir Dalabka", ok: "Dalabkaagii waa la diray!" },
+            ar: { chatTitle: "مساعد المبيعات الذكي", welcome: "مرحباً! أهلاً بكم في متجرنا. كيف يمكنني مساعدتكم؟", msgPh: "اسأل عن الأسعار أو المنتجات...", send: "إرسال", orderTitle: "اطلب مباشرة", name: "الاسم الكامل", phone: "رقم الهاتف", items: "اكتب المنتجات المطلوبة...", orderBtn: "إرسال الطلب", ok: "تم إرسال طلبك بنجاح!" },
+            fr: { chatTitle: "Assistant Commercial IA", welcome: "Bonjour ! Bienvenue dans notre boutique. Comment puis-je vous aider ?", msgPh: "Demandez les prix ou produits...", send: "Envoyer", orderTitle: "Commander Directement", name: "Nom Complet", phone: "Numéro de Téléphone", items: "Écrivez les articles souhaités...", orderBtn: "Passer la Commande", ok: "Votre commande a été envoyée !" },
+            es: { chatTitle: "Asistente de Ventas IA", welcome: "¡Hola! Bienvenido a nuestra tienda. ¿Cómo puedo ayudarte?", msgPh: "Pregunta por precios o productos...", send: "Enviar", orderTitle: "Hacer Pedido Directo", name: "Nombre Completo", phone: "Número de Teléfono", items: "Escribe los productos y cantidad...", orderBtn: "Enviar Pedido", ok: "¡Tu pedido ha sido enviado!" },
+            sw: { chatTitle: "Msaidizi wa Mauzo wa AI", welcome: "Habari! Karibu kwenye duka letu. Nikusaidie vipi?", msgPh: "Uliza bei au bidhaa...", send: "Tuma", orderTitle: "Weka Oda Moja kwa Moja", name: "Jina Kamili", phone: "Nambari ya Simu", items: "Andika bidhaa unazohitaji...", orderBtn: "Tuma Oda", ok: "Oda yako imetumwa kikamilifu!" },
+            zh: { chatTitle: "AI 销售助手", welcome: "您好！欢迎光临我们的商店。请问有什么可以帮您？", msgPh: "询问价格或商品...", send: "发送", orderTitle: "直接下单", name: "您的全名", phone: "电话号码", items: "请输入您需要的商品和数量...", orderBtn: "提交订单", ok: "您的订单已成功提交！" }
+        };

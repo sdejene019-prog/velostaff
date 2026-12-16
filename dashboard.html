@@ -3,30 +3,37 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>VeloStaff AI | Dashboard</title>
+    <title>VeloStaff AI | Autonomous Business OS</title>
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#10b981">
     <style>
         body { background-color: #090d16; color: #f1f5f9; font-family: system-ui, -apple-system, sans-serif; margin: 0; }
         .nav { background: #111827; border-bottom: 1px solid #1f2937; padding: 16px 32px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
         .brand { font-size: 24px; font-weight: 800; }
         .brand span { color: #10b981; }
         .biz-badge { background: #1f2937; color: #e2e8f0; padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: 600; margin-left: 12px; }
-        .btn { padding: 10px 16px; border-radius: 10px; font-weight: 600; font-size: 13px; cursor: pointer; border: none; text-decoration: none; display: inline-block; }
+        .btn { padding: 9px 14px; border-radius: 10px; font-weight: 600; font-size: 13px; cursor: pointer; border: none; text-decoration: none; display: inline-block; }
         .btn-green { background: #10b981; color: #064e3b; }
         .btn-purple { background: #8b5cf6; color: #ffffff; }
+        .btn-blue { background: #0ea5e9; color: #ffffff; }
+        .btn-amber { background: #f59e0b; color: #451a03; }
         .btn-outline { background: #1f2937; color: #10b981; border: 1px solid #10b98144; }
         .btn-red { background: #ef444422; color: #f87171; border: 1px solid #ef444444; }
-        .container { max-width: 1200px; margin: 0 auto; padding: 32px 24px; }
-        .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; margin-bottom: 32px; }
-        .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 24px; margin-bottom: 32px; }
-        .card { background: #111827; border: 1px solid #1f2937; border-radius: 16px; padding: 24px; }
-        .kpi-title { font-size: 12px; text-transform: uppercase; color: #9ca3af; font-weight: 700; margin: 0; }
-        .kpi-val { font-size: 30px; font-weight: 800; margin: 8px 0 0 0; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 28px 24px; }
+        .share-bar { background: #10b98115; border: 1px solid #10b98144; padding: 16px 20px; border-radius: 14px; margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; }
+        .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; margin-bottom: 28px; }
+        .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 24px; margin-bottom: 28px; }
+        .card { background: #111827; border: 1px solid #1f2937; border-radius: 16px; padding: 24px; margin-bottom: 24px; }
+        .kpi-title { font-size: 11px; text-transform: uppercase; color: #9ca3af; font-weight: 700; margin: 0; }
+        .kpi-val { font-size: 26px; font-weight: 800; margin: 8px 0 0 0; }
         input, textarea { width: 100%; box-sizing: border-box; background: #090d16; border: 1px solid #374151; color: #f1f5f9; padding: 12px; border-radius: 10px; margin-bottom: 12px; font-size: 14px; }
         table { width: 100%; border-collapse: collapse; text-align: left; font-size: 14px; }
         th { background: #090d16; color: #9ca3af; padding: 14px 20px; font-size: 12px; text-transform: uppercase; }
         td { padding: 14px 20px; border-top: 1px solid #1f2937; }
         .sales { color: #10b981; font-weight: 700; }
         .expense { color: #f87171; font-weight: 700; }
+        .fraud-ok { background: #10b98122; color: #34d399; border: 1px solid #10b98155; padding: 10px; border-radius: 10px; margin-top: 10px; font-size: 13px; }
+        .fraud-warn { background: #ef444422; color: #f87171; border: 1px solid #ef444455; padding: 10px; border-radius: 10px; margin-top: 10px; font-size: 13px; font-weight: 700; }
     </style>
 </head>
 <body>
@@ -35,140 +42,98 @@
             <div class="brand">Velo<span>Staff</span></div>
             <span class="biz-badge" id="bizNameDisplay">Loading...</span>
         </div>
-        <div style="display:flex; gap:10px; align-items:center;">
-            <a href="/export-csv" class="btn btn-outline">Download Excel (.CSV)</a>
-            <button onclick="clearLedger()" class="btn btn-red">Clear Ledger</button>
-            <a href="/logout" class="btn" style="background:#374151; color:#fff;">Ba'i (Logout)</a>
+        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+            <button onclick="getCeoBriefing()" class="btn btn-amber">CEO Nightly Briefing</button>
+            <a href="/export-csv" class="btn btn-outline">Excel (.CSV)</a>
+            <button onclick="clearLedger()" class="btn btn-red">Clear</button>
+            <a href="/logout" class="btn" style="background:#374151; color:#fff;">Ba'i</a>
         </div>
     </nav>
 
     <div class="container">
-        <div class="grid-3">
-            <div class="card">
-                <p class="kpi-title">Ida'ama Gurgurtaa (Total Sales)</p>
-                <h3 class="kpi-val sales" id="totalSales">0 ETB</h3>
+        <div id="ceoBox" class="card" style="display:none; border-color:#f59e0b55; background:#f59e0b11;">
+            <h3 style="margin-top:0; color:#fbbf24;">CEO AI Nightly Briefing & Strategy</h3>
+            <div id="ceoText" style="white-space:pre-line; font-size:14px; line-height:1.6;"></div>
+        </div>
+
+        <div id="smartAlertsBox" style="display:none; margin-bottom:20px;"></div>
+
+        <div class="share-bar">
+            <div style="flex:1; min-width:240px;">
+                <strong style="color:#10b981;">Linkii & QR Code Suuqii Keetii (Public AI Shop):</strong>
+                <div id="shopLinkText" style="font-size:13px; color:#cbd5e1; margin:6px 0 12px 0;">Loading...</div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <button onclick="copyShopLink()" class="btn btn-green">Copy Link</button>
+                    <a id="openShopBtn" href="#" target="_blank" class="btn btn-outline">Suuqii Bani</a>
+                    <a id="downloadQrBtn" href="#" download="VeloStaff_Shop_QR.png" target="_blank" class="btn btn-blue">Download QR Code</a>
+                </div>
             </div>
-            <div class="card">
-                <p class="kpi-title">Ida'ama Baasii (Total Expenses)</p>
-                <h3 class="kpi-val expense" id="totalExpenses">0 ETB</h3>
+            <div style="background:#fff; padding:8px; border-radius:12px;">
+                <img id="qrImage" src="" alt="Shop QR Code" style="width:90px; height:90px; display:block;">
             </div>
-            <div class="card">
-                <p class="kpi-title">Bu'aa Qulqulluu (Net Balance)</p>
-                <h3 class="kpi-val" style="color:#60a5fa;" id="netProfit">0 ETB</h3>
+        </div>
+
+        <div class="grid-4">
+            <div class="card" style="margin:0;"><p class="kpi-title">Ida'ama Gurgurtaa (Sales)</p><h3 class="kpi-val sales" id="totalSales">0 ETB</h3></div>
+            <div class="card" style="margin:0;"><p class="kpi-title">Ida'ama Baasii (Expenses)</p><h3 class="kpi-val expense" id="totalExpenses">0 ETB</h3></div>
+            <div class="card" style="margin:0;"><p class="kpi-title">Liqii Hin Kaffalamin (Asbee)</p><h3 class="kpi-val" style="color:#fbbf24;" id="totalDebts">0 ETB</h3></div>
+            <div class="card" style="margin:0;"><p class="kpi-title">Bu'aa Qulqulluu (Net Balance)</p><h3 class="kpi-val" style="color:#60a5fa;" id="netProfit">0 ETB</h3></div>
+        </div>
+
+        <div class="grid-2">
+            <div class="card" style="margin:0;">
+                <h2 style="margin-top:0;">1. AI Accountant & Fraud Shield</h2>
+                <p style="color:#9ca3af; font-size:13px;">Suuraa nagahee baankii galchuun dhugaa/soba ta'uu mirkaneessi & galmeessi</p>
+                <input type="file" id="receiptInput" accept="image/*">
+                <button onclick="scanReceipt()" id="scanBtn" class="btn btn-green" style="width:100%;">Nagahee Qoradhu & Mirkaneessi</button>
+                <div id="fraudAlert" style="display:none;"></div>
+            </div>
+
+            <div class="card" style="margin:0;">
+                <h2 style="margin-top:0; color:#38bdf8;">2. Voice-First Hands-Free AI Manager</h2>
+                <p style="color:#9ca3af; font-size:13px;">Sagaleedhaan haasa'uun gurgurtaa, baasii, fi liqii galmeessi</p>
+                <div style="display:flex; gap:8px; margin-bottom:10px;">
+                    <input type="text" id="voiceText" placeholder="Fkn: Har'a sukkaara 5000n gurgure, Abebe 2000 liqiin fudhate" style="margin:0;">
+                    <button onclick="startVoice()" id="micBtn" class="btn btn-blue" style="white-space:nowrap;">Sagalee (Mic)</button>
+                </div>
+                <button onclick="submitVoice()" id="voiceSaveBtn" class="btn btn-purple" style="width:100%;">Ajaja Sagalee Galmeessi</button>
             </div>
         </div>
 
         <div class="grid-2">
-            <div class="card">
-                <h2 style="margin-top:0;">1. AI Accountant (Receipt Scanner)</h2>
-                <p style="color:#9ca3af; font-size:13px;">Suuraa nagahee ykn Bank Statement galchuun herrega ofumaa galmeessi</p>
-                <input type="file" id="receiptInput" accept="image/*">
-                <button onclick="scanReceipt()" id="scanBtn" class="btn btn-green" style="width:100%;">Nagahee Qoradhu & Galmeessi</button>
+            <div class="card" style="margin:0;">
+                <h2 style="margin-top:0;">3. Sammuu AI Suuqii Keetii</h2>
+                <p style="color:#9ca3af; font-size:13px;">Oomishaalee gurgurtu, gatii, fi teessoo kee asitti olkaa'i</p>
+                <textarea id="businessInfo" rows="3" placeholder="Fkn: Kekros Smart - Bilbila Samsung A55 (45,000 ETB)..."></textarea>
+                <button onclick="saveBusinessInfo()" class="btn btn-purple" style="width:100%;">Odeeffannoo Daldalaa Olkaa'i</button>
             </div>
 
-            <div class="card">
-                <h2 style="margin-top:0;">2. 24/7 AI Sales Co-Pilot</h2>
-                <p style="color:#9ca3af; font-size:13px;">Maamiltootaaf battalumatti deebii gurgurtaa kenna</p>
-                <textarea id="businessInfo" rows="2" placeholder="Odeeffannoo daldala keetii..."></textarea>
-                <input type="text" id="customerMessage" placeholder="Gaaffii maamilaa...">
-                <button onclick="askSalesAgent()" id="chatBtn" class="btn btn-purple" style="width:100%;">Deebii AI Hojjechiisi</button>
-                <div id="chatResult" style="margin-top:12px; background:#090d16; padding:12px; border-radius:10px; border:1px solid #374151; font-size:14px; display:none;"></div>
+            <div class="card" style="margin:0;">
+                <h2 style="margin-top:0; color:#fbbf24;">4. Galmee Liqii Maamiltootaa (Asbee)</h2>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                    <input type="text" id="debtName" placeholder="Maqaa Maamilaa">
+                    <input type="text" id="debtPhone" placeholder="Bilbila (09...)">
+                    <input type="number" id="debtAmount" placeholder="Maallaqa (ETB)">
+                    <input type="text" id="debtDue" placeholder="Guyyaa Kaffaltii">
+                </div>
+                <button onclick="addDebt()" class="btn btn-amber" style="width:100%;">Liqii Galmeessi (Add Asbee)</button>
             </div>
         </div>
 
-        <div class="card" style="padding:0; overflow:hidden;">
-            <div style="padding:20px 24px; border-bottom:1px solid #1f2937;">
-                <h2 style="margin:0; font-size:18px;">Galmee Herregaa (Financial Ledger)</h2>
+        <div class="card">
+            <h2 style="margin-top:0; color:#10b981;">5. Kuusaa Meeshaa & To'annoo Fedhii (Smart Inventory)</h2>
+            <p style="color:#9ca3af; font-size:13px;">Meeshaalee mana keessaa qabdu galmeessi; yoo dhumuuf jedhu ykn baay'ee barbaadame AI-n battalumatti si akeekkachiisa.</p>
+            <div style="display:grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap:8px; margin-bottom:14px;">
+                <input type="text" id="invName" placeholder="Maqaa Meeshaa" style="margin:0;">
+                <input type="number" id="invQty" placeholder="Baay'ina" style="margin:0;">
+                <input type="number" id="invMin" placeholder="Daangaa (3)" style="margin:0;">
+                <button onclick="addInventory()" class="btn btn-green">Kuusaa Galchi</button>
             </div>
             <div style="overflow-x:auto;">
                 <table>
-                    <thead>
-                        <tr>
-                            <th>Guyyaa</th>
-                            <th>Ibsa (Description)</th>
-                            <th>Gosa</th>
-                            <th style="text-align:right;">Maallaqa</th>
-                        </tr>
-                    </thead>
-                    <tbody id="ledgerBody"></tbody>
+                    <thead><tr><th>Meeshaa</th><th>Kuusaa Hafe</th><th>Fedhii</th><th>Haala</th><th>Itti Dabali</th></tr></thead>
+                    <tbody id="inventoryBody"></tbody>
                 </table>
             </div>
         </div>
-    </div>
 
-    <script>
-        async function loadLedger() {
-            const res = await fetch("/transactions");
-            const data = await res.json();
-            document.getElementById("bizNameDisplay").innerText = data.business_name;
-            const tbody = document.getElementById("ledgerBody");
-            tbody.innerHTML = "";
-            let sales = 0, expenses = 0;
-
-            data.transactions.forEach(tx => {
-                if (tx.category === "Sales") sales += tx.amount;
-                else expenses += tx.amount;
-                const cls = tx.category === "Sales" ? "sales" : "expense";
-                tbody.innerHTML += `
-                    <tr>
-                        <td style="color:#9ca3af;">${tx.date}</td>
-                        <td>${tx.description}</td>
-                        <td class="${cls}">${tx.category}</td>
-                        <td style="text-align:right; font-weight:700;">${tx.amount.toLocaleString()} ${tx.currency}</td>
-                    </tr>`;
-            });
-
-            document.getElementById("totalSales").innerText = sales.toLocaleString() + " ETB";
-            document.getElementById("totalExpenses").innerText = expenses.toLocaleString() + " ETB";
-            document.getElementById("netProfit").innerText = (sales - expenses).toLocaleString() + " ETB";
-        }
-
-        async function clearLedger() {
-            if (!confirm("Galmee herregaa hunda haquu barbaaddaa?")) return;
-            await fetch("/clear-transactions", { method: "POST" });
-            loadLedger();
-        }
-
-        async function scanReceipt() {
-            const input = document.getElementById('receiptInput');
-            if (!input.files.length) return alert("Suuraa nagahee filadhu!");
-            const btn = document.getElementById('scanBtn');
-            btn.innerText = "AI-n Qorachaa & Galmeessaa jira...";
-            btn.disabled = true;
-
-            const formData = new FormData();
-            formData.append("file", input.files[0]);
-            const res = await fetch("/scan-receipt", { method: "POST", body: formData });
-            const data = await res.json();
-
-            if (data.status === "success") {
-                loadLedger();
-                input.value = "";
-            } else {
-                alert("Error: " + data.message);
-            }
-            btn.innerText = "Nagahee Qoradhu & Galmeessi";
-            btn.disabled = false;
-        }
-
-        async function askSalesAgent() {
-            const info = document.getElementById('businessInfo').value;
-            const msg = document.getElementById('customerMessage').value;
-            if (!info || !msg) return alert("Odeeffannoo guuti!");
-            const btn = document.getElementById('chatBtn');
-            btn.innerText = "...";
-            const formData = new FormData();
-            formData.append("business_info", info);
-            formData.append("message", msg);
-            const res = await fetch("/chat-agent", { method: "POST", body: formData });
-            const data = await res.json();
-            const box = document.getElementById('chatResult');
-            box.style.display = "block";
-            box.innerText = data.reply || data.message;
-            btn.innerText = "Deebii AI Hojjechiisi";
-        }
-
-        loadLedger();
-    </script>
-</body>
-</html>
