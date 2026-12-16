@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VeloStaff AI | Login & Sign Up</title>
+    <style>
+        body { background-color: #090d16; color: #f1f5f9; font-family: system-ui, -apple-system, sans-serif; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+        .box { background: #111827; border: 1px solid #1f2937; border-radius: 20px; padding: 36px; width: 100%; max-width: 400px; box-shadow: 0 20px 40px rgba(0,0,0,0.5); }
+        .brand { font-size: 28px; font-weight: 800; text-align: center; margin-bottom: 8px; }
+        .brand span { color: #10b981; }
+        .sub { text-align: center; color: #9ca3af; font-size: 14px; margin-bottom: 24px; }
+        .tabs { display: flex; background: #090d16; border-radius: 12px; padding: 4px; margin-bottom: 24px; }
+        .tab { flex: 1; text-align: center; padding: 10px; border-radius: 10px; cursor: pointer; font-weight: 600; font-size: 14px; color: #9ca3af; }
+        .tab.active { background: #1f2937; color: #10b981; }
+        label { display: block; font-size: 12px; font-weight: 700; text-transform: uppercase; color: #9ca3af; margin-bottom: 6px; }
+        input { width: 100%; box-sizing: border-box; background: #090d16; border: 1px solid #374151; color: #f1f5f9; padding: 12px; border-radius: 10px; margin-bottom: 16px; font-size: 14px; }
+        .btn { width: 100%; background: #10b981; color: #064e3b; font-weight: 800; padding: 14px; border: none; border-radius: 12px; font-size: 15px; cursor: pointer; }
+        .btn:hover { background: #059669; }
+        .msg { text-align: center; font-size: 13px; margin-top: 14px; color: #f87171; }
+    </style>
+</head>
+<body>
+    <div class="box">
+        <div class="brand">Velo<span>Staff</span></div>
+        <div class="sub">Autonomous AI Business Co-Pilot</div>
+
+        <div class="tabs">
+            <div class="tab active" id="loginTab" onclick="switchMode('login')">Seeni (Login)</div>
+            <div class="tab" id="signupTab" onclick="switchMode('signup')">Galmaa'i (Sign Up)</div>
+        </div>
+
+        <div id="businessField" style="display:none;">
+            <label>Maqaa Daldalaa (Business Name)</label>
+            <input type="text" id="businessName" placeholder="Fkn: Kekros Trading PLC">
+        </div>
+
+        <label>Email</label>
+        <input type="email" id="email" placeholder="maamila@gmail.com">
+
+        <label>Jecha Icciitii (Password)</label>
+        <input type="password" id="password" placeholder="••••••••">
+
+        <button class="btn" id="submitBtn" onclick="submitAuth()">Seeni (Login)</button>
+        <div class="msg" id="errorMsg"></div>
+    </div>
+
+    <script>
+        let mode = 'login';
+
+        function switchMode(newMode) {
+            mode = newMode;
+            document.getElementById('loginTab').classList.toggle('active', mode === 'login');
+            document.getElementById('signupTab').classList.toggle('active', mode === 'signup');
+            document.getElementById('businessField').style.display = mode === 'signup' ? 'block' : 'none';
+            document.getElementById('submitBtn').innerText = mode === 'login' ? 'Seeni (Login)' : 'Akkaawuntii Uumi (Sign Up)';
+            document.getElementById('errorMsg').innerText = '';
+        }
+
+        async function submitAuth() {
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const businessName = document.getElementById('businessName').value;
+            const errBox = document.getElementById('errorMsg');
+
+            if (!email || !password || (mode === 'signup' && !businessName)) {
+                errBox.innerText = "Maaloo odeeffannoo hunda guuti!";
+                return;
+            }
+
+            const endpoint = mode === 'login' ? '/api/login' : '/api/signup';
+            const res = await fetch(endpoint, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, password, business_name: businessName })
+            });
+            const data = await res.json();
+
+            if (data.status === 'success') {
+                window.location.href = '/';
+            } else {
+                errBox.innerText = data.message;
+            }
+        }
+    </script>
+</body>
+</html>
